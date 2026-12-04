@@ -1,0 +1,11 @@
+flask>=2.2
+werkzeug>=2.2
+pytest>=7.0
+requests>=2.28
+python-dotenv>=1.0
+# Production web server (used by serve.py and the Docker image)
+waitress>=3.0
+# Optional: lets the sample app report CPU and memory on /metrics (DevGuard shows "not reported" without it)
+psutil>=5.9
+# Google sign-in (OAuth 2.0 / OpenID Connect): state, nonce, code exchange and ID-token validation
+authlib>=1.3

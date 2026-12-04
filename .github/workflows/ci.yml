@@ -1,0 +1,42 @@
+name: CI
+on:
+  push: { branches: [main, master] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix: { python: ["3.11", "3.12"] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "${{ matrix.python }}", cache: pip }
+      - run: pip install -r requirements.txt
+      - run: python -m compileall -q .
+      - name: Unit, integration and API tests
+        run: python -m pytest -q
+  ui-smoke:
+    runs-on: ubuntu-latest
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: pip install -r requirements.txt
+      - name: Dashboard UI tests (jsdom against a real server)
+        run: cd tests/ui && npm install --no-audit --no-fund && bash run.sh smoke_pages.js && bash run.sh flow.js && node verify_page.js
+  docker:
+    runs-on: ubuntu-latest
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t devguard-ai .
+      - name: Container starts and reports healthy
+        run: |
+          docker run -d --name dg -p 8000:8000 -e DEVGUARD_SECRET_KEY=$(python3 -c "import secrets;print(secrets.token_hex(32))") devguard-ai
+          for i in $(seq 1 30); do curl -fs http://localhost:8000/api/health && exit 0; sleep 1; done
+          docker logs dg; exit 1

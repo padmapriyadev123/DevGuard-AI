@@ -1,0 +1,45 @@
+/* Login, registration and profile pages. Uses the same variables and look as the dashboard (style.css). */
+.auth-body{min-height:100vh}
+.auth-shell{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:stretch}
+.auth-hero{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:48px clamp(24px,6vw,84px);background:linear-gradient(160deg,#0d1b3d 0,#0a1224 70%);border-right:1px solid var(--line)}
+.auth-hero h2{font-size:clamp(26px,3.2vw,38px);letter-spacing:-.02em;margin-top:30px}.auth-hero p{color:var(--muted);font-size:15px;max-width:42ch;margin:0}
+.auth-hero ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px;color:var(--muted)}.auth-hero li b{color:var(--text);display:inline-block;min-width:78px}
+.auth-card{align-self:center;justify-self:center;width:min(440px,100% - 32px);margin:32px 0;background:linear-gradient(180deg,var(--panel),#0f1830);border:1px solid var(--line);border-radius:16px;padding:30px 28px;box-shadow:var(--shadow)}
+.auth-card h1{font-size:24px;margin-bottom:4px}.auth-card .muted{margin:0 0 14px}
+.auth-card .auth-brand-m{display:none;padding:0 0 18px}
+.brand{display:flex;gap:10px;align-items:center}.brand b{display:block;font-size:16px}.brand small{color:var(--muted);font-size:11px}.logo{width:36px;height:36px}
+.field{display:grid;gap:5px;margin:14px 0;font-size:13px;color:var(--muted)}
+.field input{width:100%;min-width:0;font-size:15px;padding:10px 12px;border-radius:10px;color:var(--text)}
+.field input[aria-invalid=true]{border-color:#ef4444}
+.pw{display:flex;position:relative}.pw input{padding-right:64px}
+.pw-toggle{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:#7db2ff;font:inherit;font-size:12px;font-weight:600;cursor:pointer;padding:6px 8px;border-radius:6px}.pw-toggle:hover{background:#15213b}
+.hint{color:var(--muted);font-size:12px}
+.check{display:flex;align-items:center;gap:8px;margin:12px 0 18px;font-size:13px;color:var(--text)}.check input{min-width:0;width:16px;height:16px;accent-color:#3b82f6}
+.btn.wide{width:100%;padding:11px 14px;font-size:15px}
+.auth-alt{text-align:center;color:var(--muted);margin:18px 0 0}
+.form-error{padding:10px 14px;border-radius:10px;border:1px solid #7f1d1d;background:#2a1013;color:#fecaca;font-size:13px;margin:10px 0}
+.field-err{color:#fca5a5;font-size:12px}.field-err[hidden]{display:none}
+.profile-wrap{max-width:900px;margin:0 auto;padding:24px;display:grid;gap:16px}
+.profile-wrap .field{margin:12px 0}.profile-wrap .field input{min-width:0}
+.top .inline,form.inline{display:inline;margin:0}
+.perm-list{margin:8px 0 0;padding-left:20px;display:grid;gap:4px;color:#cfe0ff}
+@media (max-width:900px){.auth-shell{grid-template-columns:1fr}.auth-hero{display:none}.auth-card .auth-brand-m{display:flex}.auth-card{margin:20px 0;padding:24px 18px}}
+@media (max-width:480px){.auth-card{width:calc(100% - 24px);border-radius:14px}.profile-wrap{padding:14px}}
+/* ---- email verification (OTP) page ---- */
+.otp-icon{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;margin-bottom:14px;color:#93c5fd;background:rgba(59,130,246,.14);border:1px solid rgba(96,165,250,.35)}
+.mono-addr{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--text,#e6ecf8);word-break:break-all}
+.field .otp-input{text-align:center;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:28px;letter-spacing:.5em;padding:12px 8px 12px calc(8px + .5em);font-weight:700}
+.otp-meta{margin:2px 0 14px;text-align:center;color:var(--muted);font-size:13px}.otp-meta b{color:var(--text,#e6ecf8);font-variant-numeric:tabular-nums}
+.otp-resend{margin-top:10px}.otp-help{text-align:center;margin:14px 0 0}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+@media (max-width:480px){.field .otp-input{font-size:24px;letter-spacing:.4em}}
+
+/* ---- Google sign-in button ---- */
+.or-sep{display:flex;align-items:center;gap:12px;margin:18px 0 14px;color:var(--muted,#8b9bb8);font-size:13px}
+.or-sep::before,.or-sep::after{content:"";flex:1;height:1px;background:var(--border,rgba(148,163,184,.25))}
+.btn.google{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;color:#1f2937;border:1px solid rgba(148,163,184,.5);text-decoration:none;font-weight:600}
+.btn.google:hover{background:#f3f4f6}
+.btn.google:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
+.btn.google[aria-disabled="true"]{opacity:.6;pointer-events:none}
+.g-logo{width:18px;height:18px;flex:none}
+.google-hint{margin:8px 0 0;text-align:center}

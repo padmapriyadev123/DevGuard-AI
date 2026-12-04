@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+.pytest_cache/
+.env
+.env.*
+!.env.example
+.devguard_secret
+*.db
+*.db*
+logs/
+backups/
+*.pyc
+
+DevGuard-AI-GitHub/

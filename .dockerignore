@@ -1,0 +1,14 @@
+.git
+.github
+venv
+__pycache__
+*.pyc
+.pytest_cache
+.env
+.devguard_secret
+*.db
+*.db-wal
+*.db-shm
+logs/*.log
+backups
+tests/ui/node_modules

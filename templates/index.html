@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="csrf-token" content="{{ csrf_token() }}">
+<title>DevGuard AI - AI On-Call Engineer</title>
+<link rel="stylesheet" href="/static/dashboard.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to content</a>
+<div class="app">
+  <aside class="side" id="side" aria-label="Sidebar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs><path d="M16 2l11 4v8c0 7-4.7 12.6-11 15C9.7 26.6 5 21 5 14V6z" fill="url(#lg)"/><path d="M11 16l3.5 3.5L21.5 12" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><b>DevGuard AI</b><small>AI On-Call Engineer</small></div>
+    </div>
+    <nav id="nav" aria-label="Main navigation"></nav>
+    <div class="side-foot"><span class="dot" id="sideDot"></span><span id="sideState">Connecting…</span><small>Signed in as {{ role_labels[current_user.role] }}</small></div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+  <div class="main">
+    <header class="top">
+      <button id="menu" class="icon-btn" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+      <h1 id="title">Overview</h1>
+      <div class="top-actions">
+        <span id="conn" class="conn" role="status"></span>
+        <span class="pill" id="pillHealth">App: …</span>
+        <span class="pill" id="pillMon">Monitoring: …</span>
+        <button id="btnStart" class="btn primary" type="button">Start monitoring</button>
+        <button id="btnStop" class="btn" type="button">Stop</button>
+        <button id="theme" class="icon-btn" type="button" aria-label="Switch between dark and light theme" title="Switch theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      </div>
+      <div class="user-menu" id="userMenu">
+        <button id="userBtn" class="user-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="userDrop">
+          <span class="avatar" aria-hidden="true">{{ current_user.full_name[:1]|upper }}</span>
+          <span class="u-meta"><b>{{ current_user.full_name }}</b><small>{{ role_labels[current_user.role] }}</small></span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="drop" id="userDrop" role="menu" hidden>
+          <div class="drop-head"><b>{{ current_user.full_name }}</b><span>{{ current_user.email }}</span><span class="badge {{ 'purple' if current_user.role == 'admin' else 'blue' if current_user.role == 'engineer' else 'muted' }}">{{ role_labels[current_user.role] }}</span></div>
+          <a role="menuitem" href="/profile">Profile</a>
+          {% if can("settings.manage") %}<a role="menuitem" href="#settings">Settings</a>{% endif %}
+          {% if can("users.manage") %}<a role="menuitem" href="#users">User management</a>{% endif %}
+          <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button role="menuitem" type="submit" class="danger">Log out</button></form>
+        </div>
+      </div>
+    </header>
+    <main id="view" tabindex="-1"></main>
+  </div>
+</div>
+<div id="toasts" aria-live="polite"></div>
+<script type="application/json" id="boot">{{ boot|tojson }}</script>
+<script src="/static/js/core.js"></script>
+<script src="/static/js/charts.js"></script>
+<script src="/static/js/diff.js"></script>
+<script src="/static/js/views_main.js"></script>
+<script src="/static/js/views_records.js"></script>
+<script src="/static/js/views_admin.js"></script>
+<script src="/static/script.js"></script>
+</body>
+</html>

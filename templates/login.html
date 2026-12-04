@@ -1,0 +1,25 @@
+{% extends "auth_base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block content %}
+<h1>Sign in</h1>
+<p class="muted">Welcome back. Enter your account details to open the dashboard.</p>
+{% if notice %}<div class="notice" role="status">{{ notice }}</div>{% endif %}
+{% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+<form method="post" action="/login" novalidate>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="next" value="{{ next }}">
+  <label class="field">Email address
+    <input type="email" name="email" value="{{ email }}" autocomplete="username" autofocus required maxlength="254" {% if fields.email %}aria-invalid="true"{% endif %}>
+    {% if fields.email %}<span class="field-err">{{ fields.email }}</span>{% endif %}
+  </label>
+  <label class="field">Password
+    <span class="pw"><input type="password" name="password" autocomplete="current-password" required maxlength="128" {% if fields.password %}aria-invalid="true"{% endif %}><button type="button" class="pw-toggle" data-toggle-pw aria-pressed="false" aria-label="Show password">Show</button></span>
+    {% if fields.password %}<span class="field-err">{{ fields.password }}</span>{% endif %}
+  </label>
+  <label class="check"><input type="checkbox" name="remember"> Remember me on this device</label>
+  <button type="submit" class="btn primary wide">Sign in</button>
+</form>
+<div class="or-sep" role="separator"><span>or</span></div>
+<a class="btn google wide" href="/auth/google/login{% if next %}?next={{ next|urlencode }}{% endif %}" data-google><svg class="g-logo" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4.1 7.1-10.1 7.1-17.5z"/><path fill="#FBBC05" d="M10.5 28.7a14.5 14.5 0 010-9.4l-7.9-6.1a24 24 0 000 21.6l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.9 2.3-8.4 2.3-6.3 0-11.6-4.1-13.5-9.8l-7.9 6.1C6.5 42.6 14.6 48 24 48z"/></svg><span>Continue with Google</span></a>
+<p class="auth-alt">New to DevGuard AI? <a href="/register">Create an account</a></p>
+{% endblock %}

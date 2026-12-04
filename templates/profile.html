@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Profile · DevGuard AI</title>
+<link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/static/auth.css">
+</head>
+<body>
+<header class="top">
+  <h1>My profile</h1>
+  <div class="top-actions">
+    <a class="btn" href="/">← Back to dashboard</a>
+    <form method="post" action="/logout" class="inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn" type="submit">Log out</button></form>
+  </div>
+</header>
+<main class="profile-wrap">
+  {% for category, message in get_flashed_messages(with_categories=true) %}<div class="notice" role="status">{{ message }}</div>{% endfor %}
+  <section class="card">
+    <div class="card-h"><h2>Account</h2><span class="badge {{ 'purple' if current_user.role == 'admin' else 'blue' if current_user.role == 'engineer' else 'slate' }}">{{ role_label }}</span></div>
+    <dl class="kv">
+      <dt>Name</dt><dd>{{ current_user.full_name }}</dd>
+      <dt>Email</dt><dd>{{ current_user.email }}</dd>
+      <dt>Role</dt><dd>{{ role_label }} <span class="muted">(only an administrator can change this)</span></dd>
+      <dt>Member since</dt><dd><time class="ts" data-ts="{{ current_user.created_at }}">{{ current_user.created_at }}</time></dd>
+      <dt>Last sign-in</dt><dd>{% if current_user.last_login %}<time class="ts" data-ts="{{ current_user.last_login }}">{{ current_user.last_login }}</time>{% else %}–{% endif %}</dd>
+    </dl>
+  </section>
+  <section class="card">
+    <h2>What your role can do</h2>
+    <ul class="perm-list">{% for p in perms %}<li>{{ p }}</li>{% endfor %}</ul>
+  </section>
+  <div class="grid2">
+    <section class="card">
+      <h2>Change name</h2>
+      <form method="post" action="/profile/name" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="field">Full name
+          <input type="text" name="full_name" value="{{ form_name }}" required minlength="2" maxlength="80" autocomplete="name">
+          {% if fields.full_name %}<span class="field-err">{{ fields.full_name }}</span>{% endif %}
+        </label>
+        <button class="btn primary" type="submit">Save name</button>
+      </form>
+    </section>
+    <section class="card">
+      <h2>Change password</h2>
+      <form method="post" action="/profile/password" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="field">Current password
+          <span class="pw"><input type="password" name="current_password" autocomplete="current-password" required maxlength="128"><button type="button" class="pw-toggle" data-toggle-pw aria-pressed="false" aria-label="Show password">Show</button></span>
+          {% if fields.current_password %}<span class="field-err">{{ fields.current_password }}</span>{% endif %}
+        </label>
+        <label class="field">New password
+          <span class="pw"><input type="password" name="new_password" autocomplete="new-password" required minlength="8" maxlength="128"><button type="button" class="pw-toggle" data-toggle-pw aria-pressed="false" aria-label="Show password">Show</button></span>
+          {% if fields.new_password %}<span class="field-err">{{ fields.new_password }}</span>{% endif %}
+        </label>
+        <label class="field">Confirm new password
+          <span class="pw"><input type="password" name="confirm_password" autocomplete="new-password" required maxlength="128"><button type="button" class="pw-toggle" data-toggle-pw aria-pressed="false" aria-label="Show password">Show</button></span>
+          {% if fields.confirm_password %}<span class="field-err">{{ fields.confirm_password }}</span>{% endif %}
+        </label>
+        <button class="btn primary" type="submit">Change password</button>
+      </form>
+    </section>
+  </div>
+</main>
+<script src="/static/auth.js" defer></script>
+</body>
+</html>

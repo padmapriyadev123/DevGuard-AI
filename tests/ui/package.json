@@ -1,0 +1,1 @@
+{ "name": "devguard-ui-tests", "private": true, "version": "1.0.0", "description": "jsdom UI tests for the DevGuard dashboard", "devDependencies": { "jsdom": "^31.0.0" } }
