@@ -1,87 +1,368 @@
-# DevGuard AI - AI On-Call Engineer
+# DevGuard AI — AI On-Call Engineer
 
-DevGuard watches your applications, detects failures, explains the likely cause from real logs and stack traces, proposes a code fix,
-**tests it safely in a sandbox copy**, lets an Admin approve or reject it, and then **verifies that the live application really recovered**.
-It never edits your real source code: it suggests, tests a copy, and records decisions. You apply the change.
+**An intelligent application monitoring and incident recovery platform that helps developers detect failures, investigate root causes, safely test suggested fixes, and verify application recovery.**
 
-## What you can do
+DevGuard AI brings important parts of the incident-response workflow into one platform. It monitors application health, detects errors, analyzes logs and stack traces, recommends fixes, tests supported fixes in a temporary sandbox copy, and tracks whether the live application has recovered.
 
-| Step | What happens | Where |
-|---|---|---|
-| Monitor | Health checks with retry/backoff, response time, availability, plus request count, 5xx error rate, latency, CPU, memory and DB health for apps that expose `/metrics`. History is stored. | Live Monitoring |
-| Detect | Errors in the app's JSON log become incidents (Critical/High/Medium/Low). Repeats are merged (duplicate suppression). Critical incidents are escalated; repeated High ones are raised to Critical. | Incidents |
-| Diagnose | Stack-trace parsing + rule engine (always available) and an optional LLM. Every result says where it came from, shows its evidence, and its confidence. | AI Diagnosis |
-| Suggest | Side-by-side highlighted diff of a proposed code change. AI-written patches are shown but **never executed** and cannot be approved. | Suggested Fixes |
-| Test | Patch is applied to a temporary copy, tested in an isolated process (time, memory, CPU limits), per-test passed/failed/skipped report, copy deleted. | Sandbox Testing |
-| Decide | Engineer recommends; Admin approves or rejects (reason required). Reviewer, role and time are stored. | Incident > Suggested fix |
-| Recover | "Sandbox passed" and "live application healthy" are tracked **separately**. The live check sends read-only GET requests to the real app. | Recovery Verification |
-| Learn | MTTR (sandbox vs live-verified), availability, trends, top errors, CSV/JSON downloads, generated postmortems. | Analytics |
+**Safety first:** DevGuard AI never automatically modifies your original application source code. It proposes fixes, tests temporary copies, and records approval decisions. Developers remain in control of applying changes.
 
-Also: assignment and investigation notes, email/Slack/Teams/webhook alerts (retry + duplicate suppression), audit log, runtime settings,
-multiple monitored applications, user management, backup/restore, Docker, CI.
+---
 
-## Quick start (local)
+## The Problem
 
-    python -m venv venv && source venv/bin/activate        # Windows: venv\Scripts\activate
-    pip install -r requirements.txt
-    cp .env.example .env                                   # Windows: copy .env.example .env
-    python create_admin.py                                 # create the first administrator (required once, before the first login)
-    python sample_app/app.py                               # terminal 1: demo app on :5001 (has 3 real bugs)
-    python app.py                                          # terminal 2: DevGuard on :5000  (production: python serve.py)
+When an application fails, developers often need to:
 
-Open http://127.0.0.1:5000, sign in, press **Start monitoring**, then on **Overview** use *Simulate a failure*. Watch the incident appear, run the diagnosis,
-run the sandbox tests, verify, approve (as Admin), apply the diff to `sample_app/app.py` yourself, restart the sample app, and click **Verify live application**.
+- Identify when and where the failure occurred.
+- Search logs and stack traces to understand the cause.
+- Investigate possible solutions.
+- Test code changes without affecting the running application.
+- Review and approve proposed fixes.
+- Confirm that the application is actually working again.
 
-Roles: create users in **User Management** (Admin).
+These activities can be time-consuming and difficult to track across separate tools.
 
-| | Viewer | Engineer | Admin |
-|---|:-:|:-:|:-:|
-| View dashboards, incidents, reports | yes | yes | yes |
-| Comment, assign, diagnose, sandbox test, verify live, recommend a fix | | yes | yes |
-| Start/stop monitoring | | yes | yes |
-| **Approve / reject fixes** | | | yes |
-| Settings, applications, notifications, audit log, users | | | yes |
+## The Solution
 
-All of this is enforced by the backend (HTTP 403), not just by hiding buttons. See [docs/API.md](docs/API.md).
+DevGuard AI combines application monitoring, incident detection, rule-based diagnosis, optional LLM assistance, sandbox testing, human approval, and live recovery verification in one incident-management workflow.
 
-## Google sign-in
-**Continue with Google** / **Sign up with Google** (OAuth 2.0 / OpenID Connect via Authlib) sit beside the password login. A Google login links to the existing account with the same verified email and never changes its role; brand-new Google users are Viewers. Setup: [docs/GOOGLE_OAUTH_SETUP.md](docs/GOOGLE_OAUTH_SETUP.md). Details and test evidence: [docs/AUTHENTICATION_UPGRADE_REPORT.md](docs/AUTHENTICATION_UPGRADE_REPORT.md).
+## Key Features
 
-## Email verification (Gmail OTP)
+### 1. Live Application Monitoring
+- Monitor application health through configurable health checks.
+- Track response times, availability, request counts, and error rates.
+- Collect CPU, memory, latency, and database health metrics from supported applications.
+- Store monitoring history and display application status.
 
-Self-registration now requires verifying the email address with a 6-digit code (valid 5 minutes, 5 attempts, resend after 60 s). Accounts created by an Admin and all existing accounts are already verified, so nobody is locked out.
-Needs SMTP (e.g. Gmail with an App Password): see [docs/EMAIL_VERIFICATION.md](docs/EMAIL_VERIFICATION.md) for setup, local testing without Gmail (`python scripts/dev_smtp_server.py`), and the security design. Without SMTP, public registration is closed; Admins can still create accounts.
+### 2. Intelligent Incident Detection
+- Detect application errors from structured JSON logs.
+- Classify incidents as Critical, High, Medium, or Low.
+- Suppress duplicate incidents and merge repeated errors.
+- Escalate critical incidents and repeated high-severity incidents.
 
-## Configuration
+### 3. AI-Assisted Diagnosis
+- Analyze stack traces and application errors using a rule-based diagnosis engine.
+- Support optional LLM-based diagnosis when configured.
+- Display the diagnosis source, supporting evidence, and confidence score.
+- Distinguish rule-based results from LLM-generated results.
 
-Everything secret or environment-specific is an environment variable (see `.env.example`): secret key, optional LLM key/model, SMTP / Slack / Teams / webhook,
-public URL, limits. Non-secret operating values (interval, escalation, dedupe window, auto-assign, auto-recover, retention) can also be changed by an Admin in **Settings**.
-Secrets are never shown in the UI or API and never stored in the database.
+### 4. Suggested Code Fixes
+- Display proposed code changes as highlighted diffs.
+- Explain why a change is suggested.
+- Keep AI-generated patches separate from executable code.
+- Never automatically modify the original application source.
 
-LLM: set `DEVGUARD_LLM_API_KEY` and `DEVGUARD_LLM_MODEL` (Anthropic Messages API; `DEVGUARD_LLM_URL` to override). Without them, diagnosis is rule-based and says so.
+### 5. Sandbox Testing
+- Apply supported fixes to a temporary copy of the application.
+- Run tests in a separate process with configured time and resource limits.
+- Display passed, failed, and skipped test results.
+- Remove the temporary copy after testing.
 
-## Run the tests
+### 6. Role-Based Approval Workflow
+- Engineers can investigate incidents, run sandbox tests, and recommend fixes.
+- Administrators can approve or reject proposed fixes with a reason.
+- Record reviewer information, roles, timestamps, and decisions.
+- Enforce permissions through backend authorization checks.
 
-    python -m pytest -q                                    # 475 tests: backend, API, RBAC matrix, notifications, OTP email verification, sandbox, migrations
-    cd tests/ui && npm install && bash run.sh smoke_pages.js && bash run.sh flow.js && node verify_page.js   # dashboard + verification page UI in jsdom (needs Node 18+)
+### 7. Recovery Verification
+- Track sandbox test success separately from live application recovery.
+- Perform read-only health checks against the actual running application.
+- Verify whether the application has recovered after a developer applies the fix.
+- Maintain recovery verification history.
 
-## Operations
+### 8. Analytics and Reports
+- Track Mean Time to Recovery (MTTR).
+- View availability, incident trends, and frequently occurring errors.
+- Generate incident postmortems.
+- Export reports in CSV and JSON formats.
 
-* Production: `python serve.py` (waitress) behind an HTTPS reverse proxy, `DEVGUARD_ENV=production`. Docker: `docker compose up --build`. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
-* Backup: `python scripts/backup_db.py` (online-safe, integrity-checked, rotated). Restore: `python scripts/restore_db.py BACKUP.db`.
-* Logs: `logs/devguard_app.log` (structured JSON with request ids), `logs/devguard.log` (incident audit trail), and the in-app Audit log.
-* CI: `.github/workflows/ci.yml` (tests, UI tests, Docker build).
+### 9. Additional Capabilities
+- Incident assignment and investigation notes.
+- Email, Slack, Microsoft Teams, and webhook notification integrations.
+- Retry handling and duplicate notification suppression.
+- Audit logging and runtime configuration.
+- Multiple monitored applications.
+- User management and role-based access control.
+- Database backup and restore.
+- Docker support and GitHub Actions workflow.
 
-## Security notes
+---
 
-Passwords: PBKDF2 hashes. Sessions: server-side, revocable, HttpOnly + SameSite cookies (Secure in production). CSRF tokens on every write. Login lockout and per-user API rate limits.
-Security headers and a strict CSP (the dashboard builds all UI with text nodes; no `innerHTML`). Secrets in stack traces and LLM prompts are redacted. Every state-changing API call is audit-logged.
+## How It Works
 
-## Honest limitations
+```mermaid
+flowchart TD
+    A[Monitored Application] --> B[Health Checks and Log Monitoring]
+    B --> C{Incident Detected?}
+    C -->|No| B
+    C -->|Yes| D[Incident Creation]
+    D --> E[AI-Assisted Diagnosis]
+    E --> F[Suggested Code Fix]
+    F --> G[Sandbox Testing]
+    G --> H{Sandbox Tests Passed?}
+    H -->|No| I[Review Failure]
+    H -->|Yes| J[Engineer Recommends Fix]
+    J --> K[Admin Approval]
+    K --> L[Developer Applies Fix]
+    L --> M[Live Recovery Verification]
+    M --> N[Analytics and Audit History]
+```
 
-* **The sandbox is not a security boundary.** It runs a patch in a separate process with a temporary directory, an allow-listed environment, a timeout and OS memory/CPU limits (Linux/macOS). That is protection against mistakes, not against hostile code. That is why AI-written patches are never run.
-* Only the built-in fix catalogue (3 bug types in the sample app) is automatically sandbox-testable. Other errors get diagnosis and guidance, not an auto-tested patch.
-* Rule confidence is a heuristic score and LLM confidence is the model's own opinion; neither is a probability.
-* Availability is based on sampled health checks, so it is only as precise as the check interval.
-* SQLite, single process. The API rate limiter is per process.
-* Tested by me on Linux with Python 3.12. You also ran the suite on Windows with Python 3.14: 301/303 passed, and the 2 failures (a Windows-only `create_admin` hang that predates the upgrade, and a POSIX-only file-mode check in my backup test) are fixed in this version but not re-run on Windows by me. On Windows, backup files are not made owner-only (no POSIX modes): keep the backups folder protected. Docker image build, real Slack/Teams/SMTP providers, a real LLM and real-browser visuals were **not** tested here. See [docs/UPGRADE_REPORT.md](docs/UPGRADE_REPORT.md).
+## User Roles
+
+| Capability | Viewer | Engineer | Admin |
+|---|:---:|:---:|:---:|
+| View dashboards, incidents, and reports | Yes | Yes | Yes |
+| Comment, assign, and investigate incidents | | Yes | Yes |
+| Run diagnosis and sandbox tests | | Yes | Yes |
+| Recommend fixes | | Yes | Yes |
+| Start and stop monitoring | | Yes | Yes |
+| Approve or reject fixes | | | Yes |
+| Manage settings, users, and applications | | | Yes |
+
+Permissions are enforced by backend authorization checks, not only by hiding interface elements.
+
+## Technology Stack
+
+| Area | Technologies |
+|---|---|
+| Backend | Python, Flask |
+| Frontend | HTML, CSS, JavaScript |
+| Database | SQLite |
+| Diagnosis | Python rule-based engine, optional LLM integration |
+| Authentication | Session-based authentication, Authlib, Google OAuth |
+| Testing | Pytest, JavaScript UI tests |
+| Deployment | Waitress, Docker, Docker Compose |
+| CI/CD | GitHub Actions |
+
+## Project Structure
+
+```text
+DevGuard-AI/
+│
+├── analyzer/          # Error analysis and diagnosis
+├── api/               # Application API routes
+├── auth/              # Authentication and authorization
+├── database/          # Database operations and migrations
+├── docs/              # Technical documentation
+├── incidents/         # Incident management
+├── monitoring/        # Health checks and monitoring
+├── notifications/     # Notification integrations
+├── repair/            # Suggested fixes and repair workflow
+├── sample_app/        # Demo application with intentional bugs
+├── scripts/           # Utility and maintenance scripts
+├── static/             # CSS and JavaScript assets
+├── templates/          # HTML templates
+├── tests/              # Automated tests
+├── verification/       # Recovery verification
+│
+├── app.py              # Flask application entry point
+├── serve.py            # Production server entry point
+├── create_admin.py     # Initial administrator setup
+├── requirements.txt    # Python dependencies
+├── Dockerfile
+├── docker-compose.yml
+└── README.md
+```
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.11 or later
+- pip
+- Git
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/padmapriyadev123/DevGuard-AI.git
+cd DevGuard-AI
+```
+
+### 2. Create a virtual environment
+
+**Windows PowerShell:**
+
+```powershell
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+```
+
+**Linux/macOS:**
+
+```bash
+python -m venv venv
+source venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 4. Configure environment variables
+
+**Windows PowerShell:**
+
+```powershell
+Copy-Item .env.example .env
+```
+
+**Linux/macOS:**
+
+```bash
+cp .env.example .env
+```
+
+Configure the required application settings in `.env`. Keep secret values private and never commit this file.
+
+### 5. Create the first administrator
+
+```bash
+python create_admin.py
+```
+
+Follow the prompts to create the administrator account.
+
+### 6. Start the sample application
+
+Open a separate terminal, activate the virtual environment, and run:
+
+```bash
+python sample_app/app.py
+```
+
+The sample application runs on port `5001` and contains intentional bugs for demonstrating incident detection and recovery.
+
+### 7. Start DevGuard AI
+
+In another terminal, activate the virtual environment and run:
+
+```bash
+python app.py
+```
+
+For production-style local serving, use:
+
+```bash
+python serve.py
+```
+
+### 8. Open the dashboard
+
+Visit:
+
+**http://127.0.0.1:5000**
+
+Sign in using the administrator account you created.
+
+Start monitoring and use the failure simulation on the Overview page to explore the incident-response workflow.
+
+## Authentication
+
+### Google Sign-In
+
+DevGuard AI supports Google sign-in using OAuth 2.0 and OpenID Connect through Authlib.
+
+- Existing accounts can be linked using the same verified email address without changing their assigned role.
+- New Google users receive the Viewer role by default.
+
+See [Google OAuth Setup](docs/GOOGLE_OAUTH_SETUP.md).
+
+### Email Verification
+
+Self-registration supports email verification using a six-digit OTP.
+
+- OTP validity: 5 minutes.
+- Maximum verification attempts: 5.
+- Resend cooldown: 60 seconds.
+- Admin-created and existing accounts remain available without requiring re-verification.
+
+SMTP configuration is required for email delivery. Without SMTP, public registration is closed, but administrators can still create accounts.
+
+See [Email Verification Setup](docs/EMAIL_VERIFICATION.md).
+
+## Running Tests
+
+Run the Python test suite:
+
+```bash
+python -m pytest -q
+```
+
+The repository also contains UI tests:
+
+```bash
+cd tests/ui
+npm install
+bash run.sh smoke_pages.js
+bash run.sh flow.js
+node verify_page.js
+```
+
+The UI tests require Node.js 18 or later.
+
+Test results can vary depending on the operating system, Python version, dependencies, and environment configuration. Refer to the project documentation for test evidence and known platform-specific limitations.
+
+## Docker Deployment
+
+Build and start the application using Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+For deployment configuration, see [Deployment Documentation](docs/DEPLOYMENT.md).
+
+## Security and Reliability
+
+DevGuard AI includes several security and reliability mechanisms:
+
+- Password hashing using PBKDF2.
+- Server-side, revocable sessions.
+- CSRF protection for state-changing requests.
+- Login lockout and per-user API rate limiting.
+- Role-based backend authorization.
+- Security headers and Content Security Policy.
+- Redaction of secrets in stack traces and LLM prompts.
+- Audit logging for state-changing operations.
+- Retry handling and duplicate suppression for notifications.
+- Temporary-copy testing instead of modifying original source files.
+
+## Limitations and Design Decisions
+
+DevGuard AI is designed with explicit safety boundaries:
+
+- **Sandbox limitations:** The sandbox uses a separate process, temporary directory, timeout, and resource limits where supported. It is not a complete security boundary against hostile code.
+- **Supported fixes:** Automatic sandbox testing is limited to the built-in fix catalogue and its supported sample application bug types.
+- **Manual application:** Developers must review and apply approved fixes to the original source code.
+- **Diagnosis confidence:** Rule-based confidence is heuristic, not a statistical probability. LLM-generated confidence should also be reviewed.
+- **Availability:** Availability measurements depend on the configured health-check interval.
+- **Deployment architecture:** The current implementation uses SQLite and a single-process design. Some limits, including API rate limiting, are process-specific.
+- **Integrations:** External services such as SMTP, Slack, Teams, and LLM providers require configuration and separate integration testing.
+
+## Documentation
+
+- [API Documentation](docs/API.md)
+- [Google OAuth Setup](docs/GOOGLE_OAUTH_SETUP.md)
+- [Email Verification Setup](docs/EMAIL_VERIFICATION.md)
+- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Authentication Upgrade Report](docs/AUTHENTICATION_UPGRADE_REPORT.md)
+- [Upgrade Report](docs/UPGRADE_REPORT.md)
+
+## Project Links
+
+- **GitHub Repository:** https://github.com/padmapriyadev123/DevGuard-AI
+- **Demo Video:** Add your YouTube demonstration video link here.
+- **Hackathon:** Homingo HackDays — Edition 01
+- **Track:** Automation
+- **Project:** B3 — The AI On-Call Engineer
+
+---
+
+## Why DevGuard AI?
+
+DevGuard AI demonstrates how application monitoring, incident diagnosis, safe code-change testing, human approval, and recovery verification can work together in a single developer-focused platform.
+
+**Detect the failure. Understand the cause. Test the fix. Verify the recovery.**
